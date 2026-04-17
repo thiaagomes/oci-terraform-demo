@@ -1,116 +1,147 @@
-# oci-terraform-demo
+# 🚀 Demo Guiada: Devin + GitHub + OCI Resource Manager
 
-Minimal Terraform project that provisions a small network + compute footprint on
-Oracle Cloud Infrastructure (OCI). Designed to be deployed either from the
-Terraform CLI or uploaded as a stack into **OCI Resource Manager (ORM)**.
+Este guia é um **passo a passo prático** para você acompanhar a demo e executar o fluxo completo:
 
-## What it creates
+Devin → GitHub → OCI Resource Manager → Terraform → Infra na OCI
 
-- 1 Virtual Cloud Network (VCN)
-- 1 Internet Gateway + public route table
+---
+
+# ✅ Pré-requisitos
+
+Antes de começar, você já deve ter:
+
+- Conta na OCI
+- Conta no GitHub
+- Acesso ao Devin
+- Uma SSH public key
+
+---
+
+# 🔹 Passo 1 — Habilitar integração do Devin com GitHub
+
+1. Acesse o Devin
+2. Vá em **Settings → Integrations**
+3. Conecte com o GitHub
+4. Autorize acesso aos repositórios (ou selecione manualmente depois)
+
+---
+
+# 🔹 Passo 2 — Criar repositório no GitHub
+
+1. Acesse: https://github.com/new  
+2. Crie um repositório com:
+
+---
+
+# 🔹 Passo 3 — Habilitar a integração do Devin com o GitHub
+
+1. Acesse: https://app.devin.ai/org/thiaagomes/settings/integrations
+2. Conecte Github
+
+---
+
+# 🔹 Passo 4 — Gerar Terraform com Devin
+
+1. No Devin, vá em Sessions abra uma sessão e cole o prompt abaixo:
+
+Implement a Terraform project in the repository oci-terraform-demo.
+
+IMPORTANT:
+- Use a single commit
+- Open only one PR
+- Do not create multiple branches
+- Keep it simple and clean
+
+Project requirements:
+- Terraform >= 1.5
+- Compatible with Oracle Cloud Infrastructure (OCI)
+- Ready for OCI Resource Manager (ORM)
+
+Resources:
+- 1 VCN
 - 1 public subnet
-- 1 Network Security Group (NSG) allowing inbound SSH (TCP 22) and all egress
-- 1 Compute Instance (VM) attached to the public subnet and NSG
+- 1 NSG allowing SSH (port 22)
+- 1 compute instance (VM)
 
-## Requirements
+Project structure:
+- main.tf
+- variables.tf
+- outputs.tf
+- provider.tf
+- terraform.tfvars.example
+- schema.yaml (for ORM)
+- README.md
 
-- Terraform `>= 1.5`
-- OCI provider `>= 5.0.0` (installed automatically)
-- An OCI tenancy with a compartment you can deploy into
-- An SSH public key
+Requirements:
+- All variables parameterized (compartment_id, region, ssh_public_key, etc.)
+- Add useful outputs (public IP, subnet OCID, etc.)
+- Keep naming clean and consistent
 
-## Project layout
+After implementing:
+- Commit all files in a single commit
+- Open one PR
+- Show me the summary of changes
 
-```
-.
-├── main.tf                  # Resources (VCN, subnet, NSG, instance, ...)
-├── provider.tf              # Terraform + OCI provider configuration
-├── variables.tf             # Input variables
-├── outputs.tf               # Useful outputs (IPs, OCIDs, SSH command)
-├── terraform.tfvars.example # Example values for local CLI runs
-├── schema.yaml              # ORM UI schema
-├── .gitignore
-└── README.md
-```
+---
 
-## Inputs
+# 🔹 Passo 5 — Revisar o Pull Request criado pelo Devin
 
-| Variable | Description | Default |
-|---|---|---|
-| `tenancy_ocid` | Tenancy OCID (auto-filled by ORM) | — |
-| `compartment_id` | Compartment OCID where resources are created | — |
-| `region` | OCI region (e.g. `sa-saopaulo-1`) | — |
-| `ssh_public_key` | SSH public key authorized on the VM | — |
-| `resource_prefix` | Prefix for display names | `demo` |
-| `vcn_cidr` | VCN CIDR | `10.0.0.0/16` |
-| `subnet_cidr` | Public subnet CIDR | `10.0.1.0/24` |
-| `ssh_ingress_cidr` | CIDR allowed to reach port 22 | `0.0.0.0/0` |
-| `availability_domain_number` | AD index (1-based) | `1` |
-| `instance_shape` | Compute shape | `VM.Standard.E2.1.Micro` |
-| `instance_ocpus` | OCPUs (flex shapes only) | `1` |
-| `instance_memory_in_gbs` | Memory GB (flex shapes only) | `1` |
-| `instance_os` | OS family for image lookup | `Oracle Linux` |
-| `instance_os_version` | OS version for image lookup | `8` |
+1. Vá até o repositório oci-terraform-demo no GitHub
+2. Abra o Pull Request criado pelo Devin
+3. Revise os arquivos gerados
 
-## Outputs
+main.tf
+variables.tf
+outputs.tf
+provider.tf
+terraform.tfvars.example
+schema.yaml
+README.md
 
-| Output | Description |
-|---|---|
-| `vcn_id` | OCID of the VCN |
-| `subnet_id` | OCID of the public subnet |
-| `nsg_id` | OCID of the SSH NSG |
-| `instance_id` | OCID of the compute instance |
-| `instance_public_ip` | Public IP assigned to the VM |
-| `instance_private_ip` | Private IP of the VM |
-| `ssh_command` | Ready-to-run SSH command (Oracle Linux default user `opc`) |
+---
 
-## Deploy with the Terraform CLI
+# 🔹 Passo 6 — Criar o token de acesso no GitHub
 
-1. Configure OCI auth — easiest is the OCI CLI config file at `~/.oci/config`
-   (`oci setup config`). Environment variables or instance principals also work.
-2. Copy the example tfvars file and edit it:
-   ```bash
-   cp terraform.tfvars.example terraform.tfvars
-   ```
-3. Initialize, review, and apply:
-   ```bash
-   terraform init
-   terraform plan
-   terraform apply
-   ```
-4. Connect to the VM:
-   ```bash
-   ssh opc@$(terraform output -raw instance_public_ip)
-   ```
-5. Tear down:
-   ```bash
-   terraform destroy
-   ```
+1. Vá em Settings → Developer settings → Personal access tokens → Fine-grained tokens
+2. Gere um token (Copie ele e cole em algum bloco de notas,você usará esse token na criação do provider do GitHub dentro da OCI)
 
-## Deploy via OCI Resource Manager (ORM)
+---
 
-This project is ready to be packaged as an ORM stack — no local-only
-dependencies, and `schema.yaml` provides the UI form.
+# 🔹 Passo 7 — Criar o Configuration Source Provider no OCI
 
-1. Zip the repository contents (not the parent folder):
-   ```bash
-   zip -r oci-terraform-demo.zip . -x ".git/*" ".terraform/*" "*.tfstate*" "terraform.tfvars"
-   ```
-2. In the OCI Console, go to **Developer Services → Resource Manager → Stacks**
-   and click **Create stack**.
-3. Select **My configuration** → **.zip file** and upload the zip.
-4. Choose the compartment and region for the stack.
-5. Fill out the variables shown by `schema.yaml` (compartment, region, SSH
-   public key, etc.) and click **Next → Create**.
-6. On the stack page, run **Plan** and, once it looks good, **Apply**.
-7. After the apply completes, the outputs (public IP, VCN OCID, subnet OCID,
-   NSG OCID, SSH command) appear on the **Job details → Outputs** tab.
+1. Vá em Developer Services → Resource Manager → Configuration Source Providers
+2. Create Configuration Source Provider e preencha os campos: 
+Name: github-provider
+Type: Github
+Server URL: https://github.com
+Personal Access Token: Cole o token gerado no GitHub
 
-To remove everything, run **Destroy** from the same stack page.
+---
 
-## Notes
+# 🔹 Passo 8 — Criar a Stack no OCI Resource Manager
 
-- `VM.Standard.E2.1.Micro` is Always Free eligible in most regions. For flex
-  shapes, `instance_ocpus` and `instance_memory_in_gbs` are honored.
-- The NSG rule defaults to `0.0.0.0/0` for SSH — tighten `ssh_ingress_cidr` to
-  your office/home CIDR for anything other than a throwaway demo.
+1. Vá em Developer Services → Resource Manager → Stacks
+2. Create Stack → Source code control system
+![alt text](image.png)
+
+---
+
+# 🔹 Passo 9 — Preencher as variáveis da Stack 
+
+1. Exemplo: CIDR VCN 10.0.0.0/16 Subnet CIDR 10.0.1.0/24
+
+---
+
+# 🔹 Passo 10 — Executar o Plan e Apply no OCI Resource Manager
+
+1. Após criar a stack, abra a stack no OCI Resource Manager e clique em Actions → Plan
+2. Com o plan concluído com sucesso, clique em Actions → Apply
+
+---
+
+# 🔹 Passo 11 — Validar os recursos criados
+
+1. Navegue no OCI para verificar os recursos que foram criados 
+
+```text
+Name: oci-terraform-demo
