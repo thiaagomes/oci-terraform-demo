@@ -1,0 +1,182 @@
+title: OCI Terraform Demo - VCN, Subnet, NSG, and Compute Instance
+description: Provisions a VCN with a public subnet, an NSG allowing SSH, and a single compute instance.
+schemaVersion: 1.1.0
+version: "20240101"
+locale: en
+
+variableGroups:
+  - title: General
+    variables:
+      - tenancy_ocid
+      - compartment_id
+      - region
+      - resource_prefix
+
+  - title: Network
+    variables:
+      - vcn_cidr
+      - subnet_cidr
+      - ssh_ingress_cidr
+
+  - title: Compute
+    variables:
+      - availability_domain_number
+      - instance_shape
+      - instance_ocpus
+      - instance_memory_in_gbs
+      - instance_os
+      - instance_os_version
+      - ssh_public_key
+
+  - title: Hidden
+    visible: false
+    variables:
+      - tenancy_ocid
+
+variables:
+  tenancy_ocid:
+    type: string
+    title: Tenancy OCID
+    description: Automatically populated by OCI Resource Manager.
+    required: true
+
+  compartment_id:
+    type: oci:identity:compartment:id
+    title: Compartment
+    description: Compartment where all resources will be created.
+    required: true
+
+  region:
+    type: oci:identity:region:name
+    title: Region
+    description: Region to deploy into.
+    required: true
+
+  resource_prefix:
+    type: string
+    title: Resource name prefix
+    description: Prefix applied to the display names of all created resources.
+    default: demo
+    required: true
+
+  vcn_cidr:
+    type: string
+    title: VCN CIDR
+    description: CIDR block for the VCN.
+    default: 10.0.0.0/16
+    required: true
+    pattern: "^([0-9]{1,3}\\.){3}[0-9]{1,3}/([0-9]|[1-2][0-9]|3[0-2])$"
+
+  subnet_cidr:
+    type: string
+    title: Public subnet CIDR
+    description: CIDR block for the public subnet (must be inside the VCN CIDR).
+    default: 10.0.1.0/24
+    required: true
+    pattern: "^([0-9]{1,3}\\.){3}[0-9]{1,3}/([0-9]|[1-2][0-9]|3[0-2])$"
+
+  ssh_ingress_cidr:
+    type: string
+    title: SSH ingress CIDR
+    description: Source CIDR allowed to reach port 22.
+    default: 0.0.0.0/0
+    required: true
+    pattern: "^([0-9]{1,3}\\.){3}[0-9]{1,3}/([0-9]|[1-2][0-9]|3[0-2])$"
+
+  availability_domain_number:
+    type: number
+    title: Availability Domain number
+    description: 1-based index of the availability domain to use.
+    default: 1
+    minimum: 1
+    maximum: 3
+    required: true
+
+  instance_shape:
+    type: enum
+    title: Instance shape
+    description: VM shape. VM.Standard.E2.1.Micro is Always Free eligible.
+    default: VM.Standard.E2.1.Micro
+    required: true
+    enum:
+      - VM.Standard.E2.1.Micro
+      - VM.Standard.E3.Flex
+      - VM.Standard.E4.Flex
+      - VM.Standard.A1.Flex
+
+  instance_ocpus:
+    type: number
+    title: OCPUs (flex shapes)
+    description: Ignored for fixed shapes like VM.Standard.E2.1.Micro.
+    default: 1
+    minimum: 1
+    maximum: 64
+    required: true
+
+  instance_memory_in_gbs:
+    type: number
+    title: Memory in GB (flex shapes)
+    description: Ignored for fixed shapes like VM.Standard.E2.1.Micro.
+    default: 1
+    minimum: 1
+    maximum: 1024
+    required: true
+
+  instance_os:
+    type: enum
+    title: Operating system
+    description: OS family used to pick the instance image.
+    default: Oracle Linux
+    required: true
+    enum:
+      - Oracle Linux
+      - Canonical Ubuntu
+
+  instance_os_version:
+    type: string
+    title: OS version
+    description: OS version used to pick the instance image (e.g. 8, 9, 22.04).
+    default: "8"
+    required: true
+
+  ssh_public_key:
+    type: string
+    title: SSH public key
+    description: Paste the contents of your SSH public key (e.g. ~/.ssh/id_rsa.pub).
+    required: true
+
+outputGroups:
+  - title: Network
+    outputs:
+      - vcn_id
+      - subnet_id
+      - nsg_id
+  - title: Compute
+    outputs:
+      - instance_id
+      - instance_public_ip
+      - instance_private_ip
+      - ssh_command
+
+outputs:
+  vcn_id:
+    type: string
+    title: VCN OCID
+  subnet_id:
+    type: string
+    title: Subnet OCID
+  nsg_id:
+    type: string
+    title: NSG OCID
+  instance_id:
+    type: string
+    title: Instance OCID
+  instance_public_ip:
+    type: string
+    title: Instance public IP
+  instance_private_ip:
+    type: string
+    title: Instance private IP
+  ssh_command:
+    type: string
+    title: SSH command
