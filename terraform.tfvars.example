@@ -1,0 +1,27 @@
+# Copy to terraform.tfvars and fill in with your values.
+# Not required when deploying via OCI Resource Manager (ORM collects values
+# through the schema.yaml UI form).
+
+tenancy_ocid   = "ocid1.tenancy.oc1..exampleuniqueid"
+compartment_id = "ocid1.compartment.oc1..exampleuniqueid"
+region         = "sa-saopaulo-1"
+
+# Paste the contents of your public key file (e.g. ~/.ssh/id_rsa.pub).
+ssh_public_key = "ssh-rsa AAAAB3Nza... user@host"
+
+resource_prefix = "demo"
+
+vcn_cidr    = "10.0.0.0/16"
+subnet_cidr = "10.0.1.0/24"
+
+availability_domain_number = 1
+
+# Always Free eligible shape. For flex shapes, bump ocpus/memory accordingly.
+instance_shape         = "VM.Standard.E2.1.Micro"
+instance_ocpus         = 1
+instance_memory_in_gbs = 1
+
+instance_os         = "Oracle Linux"
+instance_os_version = "8"
+
+ssh_ingress_cidr = "0.0.0.0/0"
